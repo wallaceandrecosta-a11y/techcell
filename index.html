@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tech Cell — Smartphones & iPhones Premium</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =============================================
+       CSS VARIABLES
+    ============================================= */
+    :root {
+      --bg-primary:    #0a0a0b;
+      --bg-secondary:  #111114;
+      --bg-card:       #16161a;
+      --bg-card-hover: #1c1c22;
+      --orange:        #ff6b1a;
+      --orange-light:  #ff8c47;
+      --orange-glow:        rgba(255,107,26,.18);
+      --orange-glow-strong: rgba(255,107,26,.35);
+      --text-primary:   #f0f0f5;
+      --text-secondary: #9090a8;
+      --text-muted:     #55556a;
+      --border:        rgba(255,255,255,.07);
+      --border-orange: rgba(255,107,26,.3);
+      --shadow-card:   0 8px 40px rgba(0,0,0,.5);
+      --shadow-orange: 0 0 30px rgba(255,107,26,.25);
+      --radius:    16px;
+      --radius-sm: 10px;
+      --radius-lg: 24px;
+
+      /* ── Custom easings (Emil: never use built-in ease) ── */
+      --ease-out:    cubic-bezier(0.22, 1, 0.36, 1);      /* elements entering */
+      --ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);      /* elements moving */
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);   /* interactive / playful */
+      --ease-ios:    cubic-bezier(0.32, 0.72, 0, 1);      /* Emil/Vaul drawer feel */
+
+      /* ── Durations (Emil: keep UI under 300ms) ── */
+      --dur-fast:   150ms;   /* hover states */
+      --dur-normal: 220ms;   /* UI transitions */
+      --dur-slow:   380ms;   /* enter/exit animations */
+      --dur-float:    4s;    /* ambient float loop */
+    }
+
+    /* =============================================
+       ACCESSIBILITY — prefers-reduced-motion
+       Critical: must-fix per checklist
+    ============================================= */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration:       0.01ms !important;
+        animation-iteration-count: 1     !important;
+        transition-duration:      0.01ms !important;
+        scroll-behavior: auto           !important;
+      }
+    }
+
+    /* =============================================
+       RESET & BASE
+    ============================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+    h1,h2,h3,h4 { font-family: 'Montserrat', sans-serif; line-height: 1.2; }
+    a { text-decoration: none; color: inherit; }
+    img { max-width: 100%; display: block; }
+    ul { list-style: none; }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-primary); }
+    ::-webkit-scrollbar-thumb { background: var(--orange); border-radius: 3px; }
+
+    /* =============================================
+       UTILITY
+    ============================================= */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--orange);
+      background: var(--orange-glow);
+      border: 1px solid var(--border-orange);
+      padding: 4px 14px;
+      border-radius: 50px;
+      margin-bottom: 16px;
+    }
+
+    /* =============================================
+       BUTTONS
+       Emil: scale(0.97) on :active for tactile feedback
+       Jakub: 150ms hover transition minimum
+       Performance: will-change only on animated props
+    ============================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 28px;
+      border-radius: 50px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      border: none;
+      position: relative;
+      overflow: hidden;
+      white-space: nowrap;
+      /* Jakub: hover transitions must exist, min 150ms */
+      transition:
+        transform  var(--dur-fast) var(--ease-out),
+        box-shadow var(--dur-fast) var(--ease-out),
+        border-color var(--dur-fast) var(--ease-out),
+        color      var(--dur-fast) var(--ease-out),
+        background var(--dur-fast) var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    /* Shimmer sweep — only on hover, interruptible */
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.15), transparent);
+      transition: left .5s var(--ease-out);
+    }
+    .btn:hover::before { left: 100%; }
+
+    /* Emil: scale(0.97) on press — tactile, immediate */
+    .btn:active { transform: scale(0.97) !important; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--orange), var(--orange-light));
+      color: #fff;
+      box-shadow: 0 4px 20px var(--orange-glow-strong);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px var(--orange-glow-strong);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text-primary);
+      border: 1.5px solid var(--border);
+    }
+    .btn-outline:hover {
+      border-color: var(--orange);
+      color: var(--orange);
+      background: var(--orange-glow);
+      transform: translateY(-2px);
+    }
+
+    .btn-whatsapp {
+      background: #25D366;
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(37,211,102,.25);
+    }
+    .btn-whatsapp:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(37,211,102,.35);
+    }
+
+    /* =============================================
+       REVEAL — Jakub's recipe: opacity + translateY + blur
+       animation-fill-mode: backwards prevents flash
+       before delayed animation starts (Jhey)
+    ============================================= */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);        /* Jakub: 8-20px, subtle */
+      filter: blur(4px);                  /* Jakub: materializing effect */
+      transition:
+        opacity   var(--dur-slow) var(--ease-out),
+        transform var(--dur-slow) var(--ease-out),
+        filter    var(--dur-slow) var(--ease-out);
+      /* Jhey: backwards fill prevents pre-animation flash */
+      animation-fill-mode: backwards;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0px);
+    }
+    /* Stagger delays — Emil: keep under 300ms total chain */
+    .reveal-delay-1 { transition-delay:  80ms; }
+    .reveal-delay-2 { transition-delay: 160ms; }
+    .reveal-delay-3 { transition-delay: 240ms; }
+    .reveal-delay-4 { transition-delay: 320ms; }
+
+    /* =============================================
+       HEADER
+    ============================================= */
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 0 24px;
+      background: rgba(10,10,11,.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      transition:
+        background var(--dur-normal) var(--ease-out),
+        box-shadow var(--dur-normal) var(--ease-out);
+    }
+    header.scrolled {
+      background: rgba(10,10,11,.97);
+      box-shadow: 0 4px 30px rgba(0,0,0,.4);
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Logo */
+    .logo {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 22px;
+      letter-spacing: -.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .logo span { color: var(--orange); }
+    .logo-icon {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Desktop Nav */
+    .nav-desktop { display: flex; align-items: center; gap: 36px; }
+    .nav-desktop a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      position: relative;
+      /* Jakub: nav links need hover transitions */
+      transition: color var(--dur-fast) var(--ease-out);
+    }
+    .nav-desktop a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 2px;
+      background: var(--orange);
+      border-radius: 2px;
+      transition: width var(--dur-normal) var(--ease-out);
+    }
+    .nav-desktop a:hover { color: var(--text-primary); }
+    .nav-desktop a:hover::after { width: 100%; }
+
+    /* Hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 6px;
+      background: none;
+      border: none;
+      z-index: 200;
+    }
+    .hamburger span {
+      display: block;
+      width: 26px; height: 2px;
+      background: var(--text-primary);
+      border-radius: 2px;
+      transition: transform var(--dur-normal) var(--ease-out),
+                  opacity  var(--dur-normal) var(--ease-out);
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* Mobile Nav */
+    .nav-mobile {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10,10,11,.98);
+      backdrop-filter: blur(20px);
+      z-index: 150;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 40px;
+      /* Jakub: opacity + subtle translateY enter, not just opacity */
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition:
+        opacity   var(--dur-normal) var(--ease-out),
+        transform var(--dur-normal) var(--ease-out);
+    }
+    .nav-mobile.open {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: all;
+    }
+    .nav-mobile a {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 28px;
+      color: var(--text-secondary);
+      transition: color var(--dur-fast) var(--ease-out);
+    }
+    .nav-mobile a:hover { color: var(--orange); }
+
+    /* =============================================
+       HERO
+    ============================================= */
+    #hero {
+      min-height: 100vh;
+      padding-top: 100px;
+      padding-bottom: 80px;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    #hero::before {
+      content: '';
+      position: absolute;
+      top: -20%; right: -10%;
+      width: 700px; height: 700px;
+      background: radial-gradient(circle, rgba(255,107,26,.12) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    #hero::after {
+      content: '';
+      position: absolute;
+      bottom: -20%; left: -10%;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(255,107,26,.07) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+    .hero-content { position: relative; z-index: 2; }
+    .hero-headline {
+      font-size: clamp(36px, 5vw, 58px);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 20px;
+      letter-spacing: -1px;
+    }
+    .hero-headline .highlight { color: var(--orange); }
+    .hero-sub {
+      font-size: 16px;
+      color: var(--text-secondary);
+      margin-bottom: 36px;
+      max-width: 440px;
+    }
+    .hero-trust {
+      display: flex;
+      gap: 24px;
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+    }
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .trust-icon {
+      width: 28px; height: 28px;
+      background: var(--orange-glow);
+      border: 1px solid var(--border-orange);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .hero-buttons { display: flex; gap: 14px; flex-wrap: wrap; }
+
+    /* =============================================
+       HERO VISUAL — Phone Card Stack
+       Two-layer approach: wrapper = position/rotation
+       inner card = hover transform (no conflict)
+    ============================================= */
+    .hero-visual {
+      position: relative;
+      height: 500px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .phone-card-wrap {
+      position: absolute;
+      left: 50%; top: 50%;
+    }
+
+    /* Wrapper: handles position + rotation + float */
+    .phone-card-wrap.card-1 {
+      transform: translate(-50%,-50%) rotate(-8deg) translate(-110px,30px);
+      animation: float1 var(--dur-float) var(--ease-in-out) infinite;
+    }
+    .phone-card-wrap.card-2 {
+      transform: translate(-50%,-50%) rotate(0deg) translate(0,-20px);
+      z-index: 3;
+      animation: float2 var(--dur-float) var(--ease-in-out) infinite .5s;
+    }
+    .phone-card-wrap.card-3 {
+      transform: translate(-50%,-50%) rotate(8deg) translate(110px,30px);
+      animation: float3 var(--dur-float) var(--ease-in-out) infinite 1s;
+    }
+
+    @keyframes float1 {
+      0%,100% { transform: translate(-50%,-50%) rotate(-8deg) translate(-110px, 30px); }
+      50%      { transform: translate(-50%,-50%) rotate(-8deg) translate(-110px, 18px); }
+    }
+    @keyframes float2 {
+      0%,100% { transform: translate(-50%,-50%) rotate(0deg) translate(0, -20px); }
+      50%      { transform: translate(-50%,-50%) rotate(0deg) translate(0, -34px); }
+    }
+    @keyframes float3 {
+      0%,100% { transform: translate(-50%,-50%) rotate(8deg) translate(110px, 30px); }
+      50%      { transform: translate(-50%,-50%) rotate(8deg) translate(110px, 18px); }
+    }
+
+    /* Inner card: hover-only transform — no conflict with float */
+    .phone-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 16px;
+      width: 175px;
+      box-shadow: var(--shadow-card);
+      /* Jakub: hover transitions must exist */
+      transition:
+        transform    var(--dur-normal) var(--ease-out),
+        box-shadow   var(--dur-normal) var(--ease-out),
+        border-color var(--dur-normal) var(--ease-out);
+      will-change: transform, opacity;
+    }
+    .phone-card-wrap.card-2 .phone-card { width: 190px; }
+    .phone-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 24px 60px rgba(0,0,0,.7), 0 0 30px var(--orange-glow);
+      border-color: var(--border-orange);
+    }
+
+    .phone-img-mock {
+      width: 100%;
+      height: 120px;
+      background: linear-gradient(135deg, #1a1a22, #0f0f14);
+      border-radius: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .phone-img-mock::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, var(--orange-glow) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .phone-img-mock img {
+      width: 100%; height: 100%;
+      object-fit: contain;
+      object-position: center;
+      position: relative;
+      z-index: 1;
+    }
+    .phone-card-name { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+    .phone-card-price { font-size: 15px; font-weight: 700; color: var(--orange); }
+    .phone-card-from  { font-size: 10px; color: var(--text-muted); margin-bottom: 2px; }
+
+    /* =============================================
+       STATS
+    ============================================= */
+    #stats {
+      padding: 60px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-secondary);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      gap: 24px;
+      text-align: center;
+    }
+    .stat-item { padding: 24px 16px; }
+    .stat-number {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 42px;
+      font-weight: 900;
+      color: var(--orange);
+      line-height: 1;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .stat-label { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+
+    /* =============================================
+       SECTION HEADER
+    ============================================= */
+    #vantagens { padding: 100px 0; }
+    .section-header { text-align: center; margin-bottom: 60px; }
+    .section-title {
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 900;
+      margin-bottom: 14px;
+      letter-spacing: -.5px;
+    }
+    .section-sub { font-size: 15px; color: var(--text-secondary); max-width: 500px; margin: 0 auto; }
+
+    /* =============================================
+       VANTAGENS
+       Jakub: border-top reveal on hover (clip-path = no layout shift)
+       translate (not transform) = independent from reveal transform
+    ============================================= */
+    .vantagens-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 28px; }
+
+    .vantagem-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 40px 32px;
+      position: relative;
+      overflow: hidden;
+      /* Separate translate from transform so reveal animation still works */
+      transition:
+        background    var(--dur-normal) var(--ease-out),
+        border-color  var(--dur-normal) var(--ease-out),
+        box-shadow    var(--dur-normal) var(--ease-out),
+        translate     var(--dur-normal) var(--ease-out);
+    }
+    /* Top-bar reveal via clip-path — GPU accelerated, no layout shift */
+    .vantagem-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--orange), var(--orange-light));
+      clip-path: inset(0 100% 0 0);
+      transition: clip-path var(--dur-slow) var(--ease-out);
+    }
+    .vantagem-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-orange);
+      translate: 0 -6px;
+      box-shadow: var(--shadow-orange);
+    }
+    .vantagem-card:hover::before { clip-path: inset(0 0% 0 0); }
+
+    .vantagem-icon {
+      width: 60px; height: 60px;
+      background: var(--orange-glow);
+      border: 1px solid var(--border-orange);
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 24px;
+      /* Jakub: icon containers get subtle scale on parent hover */
+      transition: transform var(--dur-normal) var(--ease-spring);
+    }
+    .vantagem-card:hover .vantagem-icon { transform: scale(1.08); }
+
+    .vantagem-title { font-size: 20px; font-weight: 700; margin-bottom: 12px; }
+    .vantagem-desc  { font-size: 14px; color: var(--text-secondary); line-height: 1.7; }
+
+    /* =============================================
+       OFERTAS
+    ============================================= */
+    #ofertas {
+      padding: 100px 0;
+      background: var(--bg-secondary);
+      position: relative;
+      overflow: hidden;
+    }
+    #ofertas::before {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      width: 800px; height: 400px;
+      background: radial-gradient(ellipse, rgba(255,107,26,.05) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .produtos-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 28px; }
+
+    .produto-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      transition:
+        border-color var(--dur-normal) var(--ease-out),
+        box-shadow   var(--dur-normal) var(--ease-out),
+        translate    var(--dur-normal) var(--ease-out);
+    }
+    .produto-card:hover {
+      border-color: var(--border-orange);
+      translate: 0 -8px;
+      box-shadow: 0 16px 50px rgba(0,0,0,.5), 0 0 40px var(--orange-glow);
+    }
+    .produto-card.featured { border-color: var(--border-orange); }
+
+    .produto-badge {
+      position: absolute;
+      top: 16px; right: 16px;
+      background: linear-gradient(135deg, var(--orange), var(--orange-light));
+      color: #fff;
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 50px;
+      /* Jakub: badges get subtle enter animation */
+      animation: badge-in var(--dur-slow) var(--ease-spring) both;
+    }
+    @keyframes badge-in {
+      from { opacity: 0; transform: scale(0.85) translateY(-4px); filter: blur(2px); }
+      to   { opacity: 1; transform: scale(1)    translateY(0);     filter: blur(0);  }
+    }
+
+    .produto-img {
+      width: 100%;
+      height: 240px;
+      background: linear-gradient(135deg, #12121a, #0d0d14);
+      display: flex; align-items: center; justify-content: center;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .produto-img img {
+      width: 100%; height: 100%;
+      object-fit: contain;
+      object-position: center;
+      padding: 16px;
+      position: relative; z-index: 1;
+      /* Jakub: subtle scale on card hover for depth */
+      transition: transform var(--dur-slow) var(--ease-out);
+    }
+    .produto-card:hover .produto-img img { transform: scale(1.04); }
+
+    .produto-img::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 50%, var(--orange-glow) 0%, transparent 60%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .produto-body { padding: 28px; flex: 1; display: flex; flex-direction: column; }
+    .produto-brand { font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--orange); margin-bottom: 6px; }
+    .produto-name  { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+    .produto-specs { font-size: 13px; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.6; }
+    .produto-pricing { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 8px; }
+    .produto-price-old { font-size: 14px; color: var(--text-muted); text-decoration: line-through; }
+    .produto-price { font-family: 'Montserrat', sans-serif; font-size: 28px; font-weight: 900; color: var(--text-primary); line-height: 1; }
+    .produto-installment { font-size: 12px; color: var(--text-secondary); margin-bottom: 20px; }
+    .produto-installment strong { color: var(--orange); }
+
+    /* =============================================
+       COMPRAR BUTTON
+       Emil: scale(0.97) :active feedback
+       Jakub: opacity + blur shimmer, not keyframe
+       (transitions are interruptible, keyframes aren't)
+    ============================================= */
+    .btn-comprar {
+      width: 100%;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--orange), var(--orange-light));
+      color: #fff;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: .5px;
+      cursor: pointer;
+      border: none;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: auto;
+      transition:
+        transform    var(--dur-fast) var(--ease-out),
+        box-shadow   var(--dur-fast) var(--ease-out);
+      will-change: transform, opacity;
+    }
+    .btn-comprar::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.2), transparent);
+      transition: left .5s var(--ease-out);
+    }
+    .btn-comprar:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px var(--orange-glow-strong);
+    }
+    .btn-comprar:hover::before { left: 100%; }
+    .btn-comprar:active { transform: scale(0.97); }
+
+    /* =============================================
+       CTA SECTION
+    ============================================= */
+    #cta { padding: 100px 0; text-align: center; position: relative; overflow: hidden; }
+    #cta::before {
+      content: '';
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(255,107,26,.1) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .cta-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-orange);
+      border-radius: 32px;
+      padding: 72px 60px;
+      position: relative;
+      overflow: hidden;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .cta-box::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--orange), transparent);
+    }
+    .cta-title { font-size: clamp(28px,4vw,44px); font-weight: 900; margin-bottom: 16px; }
+    .cta-sub { font-size: 16px; color: var(--text-secondary); margin-bottom: 40px; max-width: 500px; margin-left: auto; margin-right: auto; }
+    .cta-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+    /* =============================================
+       FOOTER
+    ============================================= */
+    footer { background: var(--bg-secondary); border-top: 1px solid var(--border); padding: 56px 0 32px; }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
+    .footer-brand .logo { margin-bottom: 16px; }
+    .footer-desc { font-size: 14px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 24px; }
+    .footer-contacts { display: flex; flex-direction: column; gap: 10px; }
+    .footer-contact-item {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 14px; color: var(--text-secondary);
+      transition: color var(--dur-fast) var(--ease-out);
+    }
+    .footer-contact-item:hover { color: var(--orange); }
+    .contact-icon {
+      width: 32px; height: 32px;
+      background: var(--orange-glow);
+      border: 1px solid var(--border-orange);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: background var(--dur-fast) var(--ease-out),
+                  transform  var(--dur-fast) var(--ease-spring);
+    }
+    .footer-contact-item:hover .contact-icon {
+      background: rgba(255,107,26,.28);
+      transform: scale(1.1);
+    }
+    .footer-col-title { font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-primary); margin-bottom: 20px; }
+    .footer-links { display: flex; flex-direction: column; gap: 10px; }
+    .footer-links a { font-size: 14px; color: var(--text-secondary); transition: color var(--dur-fast) var(--ease-out); }
+    .footer-links a:hover { color: var(--orange); }
+    .footer-bottom { border-top: 1px solid var(--border); padding-top: 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .footer-copy { font-size: 13px; color: var(--text-muted); }
+    .footer-copy span { color: var(--orange); }
+
+    /* =============================================
+       RESPONSIVE
+    ============================================= */
+    @media (max-width: 1024px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 60px; text-align: center; }
+      .hero-sub { margin-left: auto; margin-right: auto; }
+      .hero-trust { justify-content: center; }
+      .hero-buttons { justify-content: center; }
+      .hero-visual { height: 380px; }
+      .phone-card-wrap.card-1 { transform: translate(-50%,-50%) rotate(-8deg) translate(-85px,30px); }
+      .phone-card-wrap.card-3 { transform: translate(-50%,-50%) rotate(8deg)  translate( 85px,30px); }
+      .stats-grid   { grid-template-columns: repeat(2,1fr); }
+      .vantagens-grid { grid-template-columns: repeat(2,1fr); }
+      .produtos-grid  { grid-template-columns: repeat(2,1fr); }
+      .footer-grid    { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 768px) {
+      .nav-desktop, header .btn { display: none; }
+      .hamburger { display: flex; }
+      .nav-mobile { display: flex; }
+      .hero-visual { height: 320px; }
+      .phone-card { width: 140px; }
+      .phone-card-wrap.card-1 { animation: none; transform: translate(-50%,-50%) rotate(-8deg) translate(-70px,20px); }
+      .phone-card-wrap.card-2 .phone-card { width: 155px; }
+      .phone-card-wrap.card-2 { animation: none; transform: translate(-50%,-50%) rotate(0) translate(0,-10px); }
+      .phone-card-wrap.card-3 { animation: none; transform: translate(-50%,-50%) rotate(8deg) translate(70px,20px); }
+      .stats-grid     { grid-template-columns: repeat(2,1fr); }
+      .vantagens-grid { grid-template-columns: 1fr; }
+      .produtos-grid  { grid-template-columns: 1fr; }
+      .footer-grid    { grid-template-columns: 1fr; }
+      .cta-box { padding: 48px 28px; }
+    }
+    @media (max-width: 480px) {
+      .hero-visual { display: none; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header id="header">
+    <div class="header-inner">
+      <a href="#hero" class="logo" aria-label="Tech Cell — Página inicial">
+        <div class="logo-icon">
+          <img src="Logo.svg" alt="" aria-hidden="true" style="width:24px;height:24px;object-fit:contain;border-radius:4px;">
+        </div>
+        Tech<span>Cell</span>
+      </a>
+
+      <nav class="nav-desktop" aria-label="Navegação principal">
+        <a href="#catalogo">Catálogo</a>
+        <a href="#vantagens">Vantagens</a>
+        <a href="#ofertas">Ofertas</a>
+        <a href="#contato">Contato</a>
+      </nav>
+
+      <a href="#ofertas" class="btn btn-primary" aria-label="Comprar smartphone agora">
+        Comprar Agora
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+      </a>
+
+      <button class="hamburger" id="hamburger" aria-label="Abrir menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Nav -->
+  <nav class="nav-mobile" id="nav-mobile" aria-label="Menu mobile">
+    <a href="#catalogo" class="nav-mobile-link">Catálogo</a>
+    <a href="#vantagens" class="nav-mobile-link">Vantagens</a>
+    <a href="#ofertas"   class="nav-mobile-link">Ofertas</a>
+    <a href="#contato"   class="nav-mobile-link">Contato</a>
+    <a href="#ofertas" class="btn btn-primary">Comprar Agora</a>
+  </nav>
+
+  <main>
+
+    <!-- ===== HERO ===== -->
+    <section id="hero" aria-labelledby="hero-title">
+      <div class="container">
+        <div class="hero-grid">
+
+          <div class="hero-content">
+            <div class="tag reveal">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="var(--orange)" aria-hidden="true"><path d="M12 2C12 2 8 6.5 8 11a4 4 0 008 0c0-1.5-.8-2.8-1.5-3.5C14 9 13 10 12 10c0 0 .5-3-1-5 0 0-1 2.5-1 4 0 0-1-1.5-1-3 0 0-1 1.5-1 3.5a5 5 0 0010 0c0-5-5-10.5-6-8.5z"/></svg>
+              Melhores Preços
+            </div>
+
+            <h1 class="hero-headline reveal reveal-delay-1" id="hero-title">
+              O Smartphone<br>
+              <span class="highlight">Ideal para Você</span><br>
+              Está Aqui.
+            </h1>
+
+            <p class="hero-sub reveal reveal-delay-2">
+              Encontre os melhores iPhones e Androids com garantia oficial, parcelamento sem juros e entrega ultrarrápida para todo o Brasil.
+            </p>
+
+            <div class="hero-trust reveal reveal-delay-2">
+              <div class="trust-item">
+                <div class="trust-icon" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L3 6v6c0 5.25 3.75 10.15 9 11.25C18.25 22.15 22 17.25 22 12V6L12 2z"/><path d="M9 12l2 2 4-4"/></svg>
+                </div>
+                <span>Garantia de 1 ano</span>
+              </div>
+              <div class="trust-item">
+                <div class="trust-icon" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+                </div>
+                <span>12x sem juros</span>
+              </div>
+              <div class="trust-item">
+                <div class="trust-icon" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h13v13H1zM14 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                </div>
+                <span>Entrega em 24h</span>
+              </div>
+            </div>
+
+            <div class="hero-buttons reveal reveal-delay-3">
+              <a href="#ofertas" class="btn btn-primary" aria-label="Ver ofertas de smartphones">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1" fill="currentColor"/></svg>
+                Ver Ofertas
+              </a>
+              <a href="#catalogo" class="btn btn-outline" aria-label="Explorar catálogo completo">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                Explorar Catálogo
+              </a>
+            </div>
+          </div>
+
+          <!-- Phone Stack -->
+          <div class="hero-visual" aria-hidden="true">
+            <div class="phone-card-wrap card-1">
+              <div class="phone-card">
+                <div class="phone-img-mock">
+                  <img src="HD Black iPhone 15 Apple Smartphone PNG.png" alt="iPhone 15" style="width:100%; height:100%; object-fit:cover; border-radius:12px; position:relative; z-index:1;">
+                </div>
+                <div class="phone-card-name">iPhone 15</div>
+                <div class="phone-card-from">a partir de</div>
+                <div class="phone-card-price">R$ 4.999</div>
+              </div>
+            </div>
+            <div class="phone-card-wrap card-2">
+              <div class="phone-card">
+                <div class="phone-img-mock"><img src="S24.png" alt="Galaxy S24"></div>
+                <div class="phone-card-name">Galaxy S24</div>
+                <div class="phone-card-from">a partir de</div>
+                <div class="phone-card-price">R$ 3.799</div>
+              </div>
+            </div>
+            <div class="phone-card-wrap card-3">
+              <div class="phone-card">
+                <div class="phone-img-mock"><img src="xiaomi redmi 14.png" alt="Redmi Note 14 Pro"></div>
+                <div class="phone-card-name">Redmi Note 14</div>
+                <div class="phone-card-from">a partir de</div>
+                <div class="phone-card-price">R$ 1.499</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== STATS ===== -->
+    <section id="stats" aria-label="Nossos números">
+      <div class="container">
+        <div class="stats-grid">
+          <div class="stat-item reveal">
+            <div class="stat-number">50K+</div>
+            <div class="stat-label">Clientes Atendidos</div>
+          </div>
+          <div class="stat-item reveal reveal-delay-1">
+            <div class="stat-number">
+              4.9
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="var(--orange)" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            <div class="stat-label">Avaliação Média</div>
+          </div>
+          <div class="stat-item reveal reveal-delay-2">
+            <div class="stat-number">24h</div>
+            <div class="stat-label">Postagem Garantida</div>
+          </div>
+          <div class="stat-item reveal reveal-delay-3">
+            <div class="stat-number">12×</div>
+            <div class="stat-label">Sem Juros no Cartão</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== VANTAGENS ===== -->
+    <section id="vantagens" aria-labelledby="vantagens-title">
+      <div class="container">
+        <div class="section-header">
+          <div class="tag reveal">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><circle cx="12" cy="17" r=".5" fill="var(--orange)"/></svg>
+            Por que escolher a Tech Cell?
+          </div>
+          <h2 class="section-title reveal reveal-delay-1" id="vantagens-title">Comprar aqui é diferente</h2>
+          <p class="section-sub reveal reveal-delay-2">Experiência premium de compra, do clique à entrega. Sem surpresas, sem letras miúdas.</p>
+        </div>
+
+        <div class="vantagens-grid">
+          <div class="vantagem-card reveal">
+            <div class="vantagem-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M12 2L3 6V12C3 16.55 7.08 20.74 12 22C16.92 20.74 21 16.55 21 12V6L12 2Z" stroke="#ff6b1a" stroke-width="2" stroke-linejoin="round"/><path d="M9 12L11 14L15 10" stroke="#ff6b1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3 class="vantagem-title">Compra 100% Segura</h3>
+            <p class="vantagem-desc">Todos os produtos são originais com nota fiscal. Pagamento protegido, dados criptografados e garantia de devolução em até 7 dias.</p>
+          </div>
+          <div class="vantagem-card reveal reveal-delay-1">
+            <div class="vantagem-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="3" stroke="#ff6b1a" stroke-width="2"/><path d="M2 10H22" stroke="#ff6b1a" stroke-width="2"/><path d="M6 15H10" stroke="#ff6b1a" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="15" r="1" fill="#ff6b1a"/><circle cx="20" cy="15" r="1" fill="#ff6b1a"/></svg>
+            </div>
+            <h3 class="vantagem-title">Parcelamento Facilitado</h3>
+            <p class="vantagem-desc">Parcele em até 12× sem juros no cartão de crédito. Aceitamos todas as bandeiras, Pix com desconto e boleto bancário.</p>
+          </div>
+          <div class="vantagem-card reveal reveal-delay-2">
+            <div class="vantagem-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7L2 14C2 18.42 6.5 22.46 12 22C17.5 22.46 22 18.42 22 14V7L12 2Z" stroke="#ff6b1a" stroke-width="2" stroke-linejoin="round"/><path d="M8 12L10.5 14.5L16 9" stroke="#ff6b1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3 class="vantagem-title">Melhor Custo-Benefício</h3>
+            <p class="vantagem-desc">Preços direto ao consumidor sem intermediários. Monitoramos o mercado diariamente para garantir o melhor valor para você.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== OFERTAS ===== -->
+    <section id="ofertas" aria-labelledby="ofertas-title">
+      <div class="container">
+        <div class="section-header">
+          <div class="tag reveal">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
+            Promoções Imperdíveis
+          </div>
+          <h2 class="section-title reveal reveal-delay-1" id="ofertas-title">Ofertas em Destaque</h2>
+          <p class="section-sub reveal reveal-delay-2">Selecione seu próximo smartphone. Estoque limitado — aproveite agora.</p>
+        </div>
+
+        <div class="produtos-grid" id="catalogo">
+
+          <!-- iPhone 15 -->
+          <article class="produto-card featured reveal" aria-label="iPhone 15">
+            <div class="produto-badge">Mais Vendido</div>
+            <div class="produto-img">
+              <img src="HD Black iPhone 15 Apple Smartphone PNG.png" alt="iPhone 15" alt="iPhone 15" style="width:90%; height:100%; object-fit:cover; border-radius:12px; position:relative; z-index:1;">
+            </div>
+            <div class="produto-body">
+              <div class="produto-brand">Apple</div>
+              <h3 class="produto-name">iPhone 15</h3>
+              <p class="produto-specs">6.1" Super Retina XDR · A16 Bionic · 48MP · 128GB · USB-C</p>
+              <div class="produto-pricing">
+                <span class="produto-price-old">R$ 5.899</span>
+                <span class="produto-price">R$ 4.999</span>
+              </div>
+              <p class="produto-installment">ou <strong>12× de R$ 416,58</strong> sem juros</p>
+              <button class="btn-comprar" onclick="handleComprar('iPhone 15')" aria-label="Comprar iPhone 15">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
+                Comprar Agora
+              </button>
+            </div>
+          </article>
+
+          <!-- Galaxy S24 -->
+          <article class="produto-card reveal reveal-delay-1" aria-label="Samsung Galaxy S24">
+            <div class="produto-img">
+              <img src="S24.png" alt="Galaxy S24" style="width:100%;height:100%;object-fit:contain;padding:16px;position:relative;z-index:1;">
+            </div>
+            <div class="produto-body">
+              <div class="produto-brand">Samsung</div>
+              <h3 class="produto-name">Galaxy S24</h3>
+              <p class="produto-specs">6.2" Dynamic AMOLED · Snapdragon 8 Gen 3 · 50MP · 128GB · 5G</p>
+              <div class="produto-pricing">
+                <span class="produto-price-old">R$ 4.299</span>
+                <span class="produto-price">R$ 3.799</span>
+              </div>
+              <p class="produto-installment">ou <strong>12× de R$ 316,58</strong> sem juros</p>
+              <button class="btn-comprar" onclick="handleComprar('Galaxy S24')" aria-label="Comprar Samsung Galaxy S24">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
+                Comprar Agora
+              </button>
+            </div>
+          </article>
+
+          <!-- Redmi Note 14 Pro -->
+          <article class="produto-card reveal reveal-delay-2" aria-label="Redmi Note 14 Pro">
+            <div class="produto-badge" style="background:#1e1e24;color:var(--orange);border:1px solid var(--border-orange);">Melhor Custo</div>
+            <div class="produto-img">
+              <img src="xiaomi redmi 14.png" alt="Redmi Note 14 Pro" >
+            </div>
+            <div class="produto-body">
+              <div class="produto-brand">Xiaomi</div>
+              <h3 class="produto-name">Redmi Note 14 Pro</h3>
+              <p class="produto-specs">6.67" AMOLED 120Hz · Dimensity 7300 · 200MP · 256GB · 5G</p>
+              <div class="produto-pricing">
+                <span class="produto-price-old">R$ 1.899</span>
+                <span class="produto-price">R$ 1.499</span>
+              </div>
+              <p class="produto-installment">ou <strong>12× de R$ 124,91</strong> sem juros</p>
+              <button class="btn-comprar" onclick="handleComprar('Redmi Note 14 Pro')" aria-label="Comprar Redmi Note 14 Pro">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
+                Comprar Agora
+              </button>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CTA ===== -->
+    <section id="cta" aria-labelledby="cta-title">
+      <div class="container">
+        <div class="cta-box reveal">
+          <div class="tag" style="margin-bottom:20px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0118 0v6"/><path d="M21 19a2 2 0 01-2 2h-1a2 2 0 01-2-2v-3a2 2 0 012-2h3zM3 19a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H3z"/></svg>
+            Fale com um especialista
+          </div>
+          <h2 class="cta-title" id="cta-title">
+            Ainda tem dúvidas?<br>
+            <span style="color:var(--orange);">A gente te ajuda!</span>
+          </h2>
+          <p class="cta-sub">Nossos especialistas estão online agora. Tire suas dúvidas, compare modelos e encontre o smartphone perfeito para você.</p>
+          <div class="cta-buttons">
+            <a href="https://wa.me/5599999999999?text=Olá!%20Tenho%20interesse%20em%20um%20smartphone."
+               class="btn btn-whatsapp" target="_blank" rel="noopener noreferrer"
+               aria-label="Falar com vendedor pelo WhatsApp">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+              Falar no WhatsApp
+            </a>
+            <a href="mailto:vendas@techcell.com.br" class="btn btn-outline" aria-label="Enviar e-mail para Tech Cell">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              Enviar E-mail
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer id="contato" aria-labelledby="footer-nav-title">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="#hero" class="logo" aria-label="Tech Cell">
+            <div class="logo-icon"><img src="Logo.svg" alt="" aria-hidden="true" style="width:24px;height:24px;object-fit:contain;border-radius:4px;"></div>
+            Tech<span>Cell</span>
+          </a>
+          <p class="footer-desc">A loja de smartphones que você pode confiar. Preços honestos, atendimento humano e entrega garantida para todo o Brasil.</p>
+          <div class="footer-contacts">
+            <a href="https://wa.me/5599999999999" class="footer-contact-item" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Tech Cell">
+              <div class="contact-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="var(--orange)" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+              </div>
+              (99) 99999-9999
+            </a>
+            <a href="mailto:vendas@techcell.com.br" class="footer-contact-item" aria-label="E-mail Tech Cell">
+              <div class="contact-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              </div>
+              vendas@techcell.com.br
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="footer-col-title" id="footer-nav-title">Navegação</h3>
+          <nav class="footer-links" aria-label="Links do rodapé">
+            <a href="#hero">Início</a>
+            <a href="#catalogo">Catálogo</a>
+            <a href="#vantagens">Vantagens</a>
+            <a href="#ofertas">Ofertas</a>
+            <a href="#cta">Fale Conosco</a>
+          </nav>
+        </div>
+
+        <div>
+          <h3 class="footer-col-title">Produtos</h3>
+          <nav class="footer-links" aria-label="Categorias de produtos">
+            <a href="#catalogo">iPhones</a>
+            <a href="#catalogo">Samsung Galaxy</a>
+            <a href="#catalogo">Xiaomi / Redmi</a>
+            <a href="#catalogo">Motorola</a>
+            <a href="#catalogo">Acessórios</a>
+          </nav>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2025 <span>Tech Cell</span>. Todos os direitos reservados.</p>
+        <p class="footer-copy" style="display:flex;align-items:center;gap:6px;">
+          Feito com
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--orange)" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+          para quem ama tecnologia
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* ─── Header scroll ─── */
+    const header = document.getElementById('header');
+    window.addEventListener('scroll', () => {
+      header.classList.toggle('scrolled', window.scrollY > 20);
+    }, { passive: true });
+
+    /* ─── Mobile menu ─── */
+    const hamburger  = document.getElementById('hamburger');
+    const navMobile  = document.getElementById('nav-mobile');
+    const mobileLinks = document.querySelectorAll('.nav-mobile-link, .nav-mobile .btn');
+
+    function toggleMenu(open) {
+      hamburger.classList.toggle('open', open);
+      navMobile.classList.toggle('open', open);
+      hamburger.setAttribute('aria-expanded', String(open));
+      document.body.style.overflow = open ? 'hidden' : '';
+    }
+    hamburger.addEventListener('click', () => toggleMenu(!hamburger.classList.contains('open')));
+    mobileLinks.forEach(l => l.addEventListener('click', () => toggleMenu(false)));
+
+    /* ─── Scroll reveal
+         Jakub: opacity + translateY + blur (all handled via CSS)
+         Jhey: animation-fill-mode: backwards prevents pre-animation flash
+    ─── */
+    const revealObs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          revealObs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+    /* ─── WhatsApp redirect ─── */
+    function handleComprar(produto) {
+      const msg = encodeURIComponent(`Olá! Tenho interesse em comprar o *${produto}*. Podem me ajudar?`);
+      window.open(`https://wa.me/5599999999999?text=${msg}`, '_blank', 'noopener,noreferrer');
+    }
+
+    /* ─── Animated counters
+         Emil: stat section is low-frequency (seen once per visit), animation is appropriate here
+    ─── */
+    function animateCounter(el, target, duration = 1400) {
+      const step = ts => {
+        if (!el._t0) el._t0 = ts;
+        const p = Math.min((ts - el._t0) / duration, 1);
+        const e = 1 - Math.pow(1 - p, 3);           /* ease-out cubic */
+        el.textContent = el._fmt(Math.floor(e * target));
+        if (p < 1) requestAnimationFrame(step);
+        else el.textContent = el._suffix;
+      };
+      requestAnimationFrame(step);
+    }
+
+    const statNumbers = document.querySelectorAll('.stat-number');
+    const statData = [
+      { value: 50000, suffix: '50K+', fmt: v => v >= 1000 ? Math.floor(v/1000)+'K+' : v+'+' },
+      { value: 49,    suffix: '4.9',  fmt: v => (v/10).toFixed(1) },
+      { value: 24,    suffix: '24h',  fmt: v => v+'h' },
+      { value: 12,    suffix: '12×',  fmt: v => v+'×' },
+    ];
+
+    const statObs = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const el  = entry.target;
+        const idx = [...statNumbers].indexOf(el);
+        const d   = statData[idx];
+        if (d) { el._fmt = d.fmt; el._suffix = d.suffix; animateCounter(el, d.value); }
+        statObs.unobserve(el);
+      });
+    }, { threshold: 0.5 });
+
+    statNumbers.forEach(el => statObs.observe(el));
+  </script>
+</body>
+</html>
